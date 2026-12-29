@@ -1,77 +1,24 @@
-import { gsap } from "gsap";
+import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { cue } from "./Sound";
+
 gsap.registerPlugin(ScrollTrigger);
 
-function get<T extends Element = HTMLElement>(selector: string) {
-  const element = document.querySelector<T>(selector);
-  if (!element) throw new Error("Missing scene element " + selector);
-  return element;
-}
-
 export function animateJourney() {
-  const stations = Array.from(
-    document.querySelectorAll<HTMLElement>("main section"),
-  );
-  // Plot the pen route from measured section boundaries so it follows reflow.
-  const route = get<SVGPathElement>(".route path");
-  const pen = get("#pen");
-  let length: number;
-  function plot() {
-    const w = get(".journey").clientWidth;
-    const x = w * 0.055;
-    const bend = Math.min(x * 0.8, 50);
-    let d =
-      "M " +
-      w * 0.5 +
-      " 0 Q " +
-      w * 0.45 +
-      " 52 " +
-      w * 0.28 +
-      " 44 T " +
-      x +
-      " 120";
-    for (const section of stations.slice(1)) {
-      const y = section.offsetTop + section.offsetHeight * 0.5;
-      d +=
-        " Q " +
-        (x - bend) +
-        " " +
-        (y - 190) +
-        " " +
-        x +
-        " " +
-        (y - 60) +
-        " c " +
-        [
-          bend * 1.6,
-          155,
-          -bend * 2,
-          -5,
-          0,
-          36,
-          bend,
-          34,
-          -bend,
-          75,
-          0,
-          160,
-        ].join(" ");
+  const scenes = gsap.context(() => {
+    for (const [trigger, key] of [
+      ["#experience", "auto"],
+      ["#awards", "market"],
+      ["#contact", "sunset"],
+    ] as const) {
+      ScrollTrigger.create({
+        trigger,
+        start: "top 60%",
+        onEnter: () => cue(key),
+        onEnterBack: () => cue(key),
+      });
     }
-    d +=
-      " Q " +
-      x +
-      " " +
-      (get(".journey").offsetHeight - 110) +
-      " " +
-      w * 0.25 +
-      " " +
-      (get(".journey").offsetHeight - 102);
-    route.setAttribute("d", d);
-    length = route.getTotalLength();
-    route.style.strokeDasharray = String(length);
-  }
-  plot();
-  ScrollTrigger.addEventListener("refreshInit", plot);
+  });
   const animations = gsap
     .matchMedia()
     .add("(prefers-reduced-motion: no-preference)", () => {
@@ -87,6 +34,17 @@ export function animateJourney() {
         duration: 1.85,
         ease: "power3.out",
       });
+      gsap.to(".train", {
+        x: () => innerWidth * 1.5,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#home",
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.5,
+          invalidateOnRefresh: true,
+        },
+      });
       gsap.to(".metro-note", {
         opacity: 0,
         y: -10,
@@ -95,17 +53,6 @@ export function animateJourney() {
           start: "top top",
           end: "+=80",
           scrub: true,
-        },
-      });
-      gsap.to(".train", {
-        x: () => innerWidth * 1.45,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#home",
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.55,
-          invalidateOnRefresh: true,
         },
       });
       gsap.to(".flock use", {
@@ -141,122 +88,55 @@ export function animateJourney() {
         duration: 0.85,
         ease: "sine.inOut",
       });
-      gsap.to(".steam path", {
-        y: -7,
-        opacity: 0.15,
-        stagger: 0.35,
-        duration: 1.5,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
-      gsap.to(".spark path", {
-        scale: 0.65,
-        transformOrigin: "center",
-        stagger: 0.25,
-        duration: 1.1,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
-      gsap.from(".post use", {
-        x: -60,
-        y: 95,
-        opacity: 0,
-        duration: 1.2,
-        scrollTrigger: { trigger: "#contact", start: "top 85%" },
-      });
-      gsap.fromTo(
-        ".metro-note",
-        { clipPath: "inset(-55% 110% -240% -20%)" },
-        {
-          clipPath: "inset(-55% -130% -240% -20%)",
-          duration: 0.85,
-          delay: 1.1,
+      const followX = gsap.quickTo(".flight", "x", { duration: 0.65 });
+      const followY = gsap.quickTo(".flight", "y", { duration: 0.65 });
+      function follow(e: PointerEvent) {
+        followX((e.clientX / innerWidth - 0.5) * 55);
+        followY((e.clientY / innerHeight - 0.5) * 42);
+      }
+      const home = document.querySelector<HTMLElement>("#home")!;
+      home.addEventListener("pointermove", follow);
+      gsap.from(".postcard", {
+        rotationY: -55,
+        rotationZ: 8,
+        transformPerspective: 900,
+        scrollTrigger: {
+          trigger: "#experience",
+          start: "top 85%",
+          end: "center center",
+          scrub: 0.5,
         },
-      );
-      const underline = get<SVGPathElement>(".underline path");
-      const writer = get(".writer");
-      const total = underline.getTotalLength();
-      gsap
-        .timeline({ delay: 0.52 })
-        .set(writer, { autoAlpha: 1 })
-        .fromTo(
-          underline,
-          { strokeDasharray: total, strokeDashoffset: total },
-          {
-            strokeDashoffset: 0,
-            duration: 0.92,
-            ease: "power1.inOut",
-            onUpdate() {
-              const point = underline.getPointAtLength(total * this.progress());
-              gsap.set(writer, {
-                left: (point.x / 300) * 103 - 1 + "%",
-                top: 85 + (point.y / 19) * 45 + "%",
-              });
-            },
-          },
-        )
-        .to(writer, { y: "-=15", autoAlpha: 0, duration: 0.22 });
-      document
-        .querySelectorAll<SVGPathElement>(".sketch .ink")
-        .forEach((path) => {
-          const size = path.getTotalLength();
-          gsap.fromTo(
-            path,
-            { strokeDasharray: size, strokeDashoffset: size },
-            {
-              strokeDashoffset: 0,
-              duration: 1,
-              delay: 0.4,
-              scrollTrigger: { trigger: path, start: "top 93%" },
-            },
-          );
-        });
-      for (const selector of [
-        "figure",
-        ".ticket",
-        ".bio",
-        "#experience > div:first-child",
-        "#contact h2",
-      ]) {
-        gsap.from(selector, {
-          y: 65,
-          rotation: 0,
-          opacity: 0,
-          duration: 0.85,
-          ease: "power2.out",
-          scrollTrigger: { trigger: selector, start: "top 91%" },
-        });
-      }
-      function trace({ progress }: ScrollTrigger) {
-        const p = route.getPointAtLength(length * progress);
-        route.style.strokeDashoffset = String(length * (1 - progress));
-        gsap.set(pen, {
-          left: p.x,
-          top: p.y,
-          rotate: 25 + Math.sin(progress * 45) * 9,
-        });
-      }
-      ScrollTrigger.create({
-        trigger: ".journey",
-        start: "top 72%",
-        end: "bottom bottom",
-        onUpdate: trace,
-        onRefresh: trace,
       });
-      return () => {
-        route.style.strokeDashoffset = "0";
-      };
+      gsap.from(".ticket", {
+        y: 80,
+        opacity: 0,
+        scrollTrigger: { trigger: ".ticket", start: "top 90%" },
+      });
+      gsap.to(".auto", {
+        x: () => innerWidth * 0.25,
+        duration: 2.4,
+        ease: "power2.out",
+        scrollTrigger: { trigger: ".auto", start: "top 98%", once: true },
+      });
+      gsap.from(".farewell", {
+        x: -70,
+        opacity: 0,
+        scrollTrigger: {
+          trigger: "#contact",
+          start: "top 80%",
+          end: "bottom bottom",
+          scrub: 0.4,
+        },
+      });
+      return () => home.removeEventListener("pointermove", follow);
     });
-
-  let mounted = true;
+  let active = true;
   document.fonts.ready.then(() => {
-    if (mounted) ScrollTrigger.refresh();
+    if (active) ScrollTrigger.refresh();
   });
   return () => {
-    mounted = false;
-    ScrollTrigger.removeEventListener("refreshInit", plot);
+    active = false;
+    scenes.revert();
     animations.revert();
   };
 }

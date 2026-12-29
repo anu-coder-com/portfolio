@@ -71,7 +71,7 @@ const cards = [
   },
   {
     id: "projects",
-    name: "Kairo & Sparq",
+    name: "My projects",
     subtitle: "Selected projects",
     title: "Portfolio",
     icon: <CodeXml />,
@@ -590,7 +590,7 @@ function Deck({ name, cards }: { name: string; cards: Card[] }) {
                     <a
                       className="w-project"
                       key={p.name}
-                      href={card.id === "github" ? p.source : p.demo}
+                      href={card.id === "github" ? p.source : (p.demo ?? p.source)}
                     >
                       {p.name} · {p.title}
                       <ArrowUpRight />
