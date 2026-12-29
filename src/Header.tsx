@@ -1,3 +1,4 @@
+import { isWallet, homePath, walletPath } from "./routes";
 import { useEffect, useRef, useState } from "react";
 
 const stops = ["Home", "About", "Projects", "Experience"];
@@ -9,6 +10,7 @@ export function Header() {
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    if (isWallet) return;
     const stations = Array.from(document.querySelectorAll("main section"));
     function track() {
       setScrolled(window.scrollY > 12);
@@ -59,7 +61,11 @@ export function Header() {
     <header
       className={`fixed inset-x-0 top-0 z-20 flex items-center justify-between px-[var(--pad)] ${scrolled ? "scrolled" : ""}`}
     >
-      <a href="#home" className="logo" aria-label="Prince Gupta home">
+      <a
+        href={homePath + "#home"}
+        className="logo"
+        aria-label="Prince Gupta home"
+      >
         PG<span>.</span>
       </a>
       <nav id="menu" className={open ? "open" : ""}>
@@ -69,15 +75,22 @@ export function Header() {
             <a
               key={id}
               className="relative py-2"
-              href={"#" + id}
-              aria-current={active === id ? "location" : undefined}
+              href={homePath + "#" + id}
+              aria-current={!isWallet && active === id ? "location" : undefined}
             >
               {stop}
             </a>
           );
         })}
+        <a
+          className="relative py-2"
+          href={walletPath}
+          aria-current={isWallet ? "page" : undefined}
+        >
+          Wallet
+        </a>
       </nav>
-      <a className="pill" href="#contact">
+      <a className="pill" href={homePath + "#contact"}>
         Let’s talk{" "}
         <svg className="icon">
           <use href="#arrow" />

@@ -1,5 +1,6 @@
+import { isWallet } from "./routes";
+import { lazy, Suspense, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { useLayoutEffect } from "react";
 import { Header } from "./Header";
 import { Projects } from "./Projects";
 import { Home, About, Experience, Contact, Drawings } from "./Scenes";
@@ -30,4 +31,25 @@ function Portfolio() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<Portfolio />);
+
+const Wallet = lazy(() => import("./Wallet"));
+if (isWallet) {
+  document.body.classList.add("wallet-page");
+  document.title = "Digital Wallet — Prince Gupta";
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", "#0c0d10");
+}
+createRoot(document.getElementById("root")!).render(
+  isWallet ? (
+    <>
+      <Drawings />
+      <Header />
+      <Suspense fallback={<main role="status">Loading wallet…</main>}>
+        <Wallet />
+      </Suspense>
+    </>
+  ) : (
+    <Portfolio />
+  ),
+);

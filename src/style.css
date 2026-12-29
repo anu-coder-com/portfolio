@@ -1190,3 +1190,15 @@ footer a:last-child {
     padding-block: 3px 6px;
   }
 }
+
+@media (min-width: 761px) and (max-width: 940px) {
+  nav { gap: 18px; left: 46%; }
+}
+.wallet-page {
+  --paper: #0c0d10;
+  --black: #fafafa;
+  --red: #97f4cb;
+  color-scheme: dark;
+}
+.wallet-page:after { display: none; }
+.wallet-page header { background: var(--paper); box-shadow: 0 1px #ffffff12; }

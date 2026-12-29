@@ -9,7 +9,7 @@ function get<T extends Element = HTMLElement>(selector: string) {
   return element;
 }
 
-const projects = [
+export const projects = [
   {
     name: "Kairo",
     color: "#bc3625",
