@@ -1,6 +1,7 @@
+import { Sound } from "./Sound";
 import { useEffect, useRef, useState } from "react";
 
-const stops = ["Home", "About", "Projects", "Experience"];
+const stops = ["Home", "About", "Projects", "Experience", "Awards"];
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -59,9 +60,12 @@ export function Header() {
     <header
       className={`fixed inset-x-0 top-0 z-20 flex items-center justify-between px-[var(--pad)] ${scrolled ? "scrolled" : ""}`}
     >
-      <a href="#home" className="logo" aria-label="Prince Gupta home">
-        PG<span>.</span>
-      </a>
+      <div className="brand">
+        <a href="#home" className="logo" aria-label="Prince Gupta home">
+          PG<span>.</span>
+        </a>
+        <Sound />
+      </div>
       <nav id="menu" className={open ? "open" : ""}>
         {stops.map((stop) => {
           const id = stop.toLowerCase();

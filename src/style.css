@@ -338,28 +338,6 @@ footer a:hover {
   height: 19px;
 }
 
-/* The ink line follows the journey in the margin */
-.route {
-  z-index: 2;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  stroke-width: 1.8;
-  stroke: var(--red);
-}
-#pen {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 23px;
-  z-index: 4;
-  pointer-events: none;
-  transform-origin: 50% 100%;
-  transform: translate(-50%, -100%) rotate(30deg);
-  filter: drop-shadow(3px 5px 2px #45200030);
-}
 .page {
   gap: 9%;
   padding: clamp(120px, 13vw, 270px) 11%;
@@ -367,7 +345,6 @@ footer a:hover {
 }
 .station,
 .stub,
-.skills,
 small {
   font:
     500 14px/1.7 Mono,
@@ -421,25 +398,8 @@ figure svg {
   bottom: 2%;
   transform: rotate(18deg);
 }
-.skills {
-  border-top: 1px dashed;
-  padding-top: 1em;
-}
 #experience h2 {
   font-size: clamp(50px, 6vw, 120px);
-}
-.awards li {
-  margin: 0.6em 0;
-}
-.awards li:before {
-  content: "✳︎";
-  margin-right: 10px;
-  color: var(--red);
-}
-#experience .hand {
-  margin: 1.25em 0 0.4em;
-  transform: rotate(-3deg);
-  color: var(--red);
 }
 .ticket {
   background: #f2e7ce;
@@ -714,19 +674,6 @@ footer a:last-child {
 .choices small {
   display: block;
 }
-.hint {
-  position: absolute;
-  bottom: 9%;
-  left: calc(50% + min(18vw, 260px));
-  font-size: clamp(24px, 2.3vw, 43px);
-  transform: rotate(-7deg);
-}
-.hint svg {
-  position: absolute;
-  width: 32%;
-  left: 0;
-  top: 100%;
-}
 
 @media (max-aspect-ratio: 6/5) {
   .intro {
@@ -757,9 +704,6 @@ footer a:last-child {
   }
   .platform {
     font-size: 14px;
-  }
-  .hint {
-    display: none;
   }
   .socials {
     gap: 18px;
@@ -821,9 +765,6 @@ footer a:last-child {
     width: 90%;
     margin: auto;
   }
-  .bio {
-    grid-row: 1;
-  }
   h2,
   #experience h2 {
     font-size: 11vw;
@@ -840,12 +781,6 @@ footer a:last-child {
   }
   .stub {
     font-size: 12px;
-  }
-  .route {
-    opacity: 0.6;
-  }
-  #pen {
-    width: 15px;
   }
   #projects {
     --box: min(77vw, 450px);
@@ -951,9 +886,6 @@ footer a:last-child {
   .page {
     font-size: 16px;
   }
-  .skills {
-    font-size: 13px;
-  }
   #projects h2 {
     font-size: 9.5vw;
   }
@@ -997,9 +929,6 @@ footer a:last-child {
   *:after {
     transition: none !important;
   }
-  #pen {
-    display: none;
-  }
 }
 .metro-note {
   position: absolute;
@@ -1035,55 +964,9 @@ footer a:last-child {
   }
 }
 
-/* Ink marginalia */
-.writer {
-  visibility: hidden;
-  position: absolute;
-  width: 0.68em;
-  transform-origin: 50% 100%;
-  transform: translate(-50%, -100%) rotate(35deg);
-  filter: drop-shadow(4px 4px 2px #0003);
-}
-.bio {
-  position: relative;
-}
-.chai {
-  position: absolute;
-  right: -4%;
-  top: -6%;
-  width: 19%;
-  transform: rotate(9deg);
-  stroke-width: 3;
-}
-.steam {
-  stroke-width: 2;
-}
-.spark {
-  display: inline-block;
-  width: 1.65em;
-  vertical-align: middle;
-  stroke-width: 3;
-  transform: rotate(9deg);
-}
-.post {
-  position: absolute;
-  right: 9%;
-  top: 6%;
-  width: 17vw;
-}
 #contact {
   background: var(--paper);
   isolation: isolate;
-}
-#contact:before {
-  position: absolute;
-  inset: 0;
-  content: "";
-  z-index: -1;
-  background: url(delhi.webp) bottom center/100% auto no-repeat;
-  filter: brightness(1.08) contrast(1.12);
-  mix-blend-mode: multiply;
-  mask-image: linear-gradient(black 52%, transparent 95%);
 }
 @media (min-width: 601px) and (max-aspect-ratio: 9/10) {
   .intro {
@@ -1152,24 +1035,10 @@ footer a:last-child {
   .inside p {
     font-size: 15px;
   }
-  .hint {
-    display: none;
-  }
 }
 @media (max-width: 760px) {
-  .post {
-    top: 0;
-    right: 3%;
-  }
-  .chai {
-    right: 0;
-    top: 0;
-  }
   #contact .station {
     font-size: 10px;
-  }
-  .spark {
-    width: 1.2em;
   }
 }
 @media (max-width: 600px) and (max-height: 780px) {
