@@ -1,3 +1,4 @@
+import { useCardSwipe, type Direction } from "./useCardSwipe";
 import {
   supabase,
   validCard,
@@ -18,6 +19,7 @@ import {
   ArrowUpRight,
   BriefcaseBusiness,
   ChevronRight,
+  ChevronLeft,
   CodeXml,
   ContactRound,
   Copy,
@@ -469,6 +471,94 @@ function Deck({ name, cards }: { name: string; cards: Card[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stack = useRef<HTMLDivElement>(null);
   const open = Boolean(card || panel);
+  const [front, setFront] = useState(() =>
+    card ? cards.indexOf(card) : cards.length - 1,
+  );
+  const ordered = [...cards.slice(front + 1), ...cards.slice(0, front + 1)];
+  const direction = useRef<Direction>(1);
+  const active = card ? cards.indexOf(card) : front;
+  const neighbor = (by: number) => (active + by + cards.length) % cards.length;
+  function step(by: Direction) {
+    if (cards.length < 2 || panel) return;
+    direction.current = by;
+    const index = neighbor(by);
+    setFront(index);
+    if (card) {
+      const next = cards[index];
+      if (online) history.replaceState(history.state, "", cardPath(next));
+      select(next);
+      dialog.current?.scrollTo(0, 0);
+    }
+  }
+  const stackSwipe = useCardSwipe(cards.length > 1, step);
+  const focusedSwipe = useCardSwipe(cards.length > 1, step);
+  const track = useRef<HTMLDivElement>(null);
+  const previousFront = useRef(front);
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const animation = el.animate(
+      [
+        {
+          transform:
+            "translateX(" + direction.current * (el.offsetWidth + 3) + "px)",
+        },
+        { transform: "translateX(0)", opacity: 1 },
+      ],
+      { duration: 260, easing: "ease-out" },
+    );
+    return () => animation.cancel();
+  }, [card]);
+  useLayoutEffect(() => {
+    const changed = previousFront.current !== front;
+    previousFront.current = front;
+    if (
+      !changed ||
+      open ||
+      !stack.current ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const buttons = Array.from(stack.current.querySelectorAll("button"));
+    if (buttons.length < 2) return;
+    const offset = buttons[0].offsetHeight;
+    const animations = buttons.map((button, i) => {
+      const moving =
+        direction.current === 1 ? i === buttons.length - 1 : i === 0;
+      return button.animate(
+        [
+          moving
+            ? {
+                transform:
+                  "translateX(" + direction.current * 48 + "%) rotate(5deg)",
+                opacity: 0,
+              }
+            : { transform: "translateY(" + direction.current * offset + "px)" },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 310, easing: "cubic-bezier(.2,.8,.3,1)" },
+      );
+    });
+    return () => animations.forEach((a) => a.cancel());
+  }, [front, open]);
+  function pager() {
+    if (cards.length < 2) return null;
+    return (
+      <div className="w-pager">
+        <button aria-label="Previous card" onClick={() => step(-1)}>
+          <ChevronLeft size={20} />
+        </button>
+        <div aria-live="polite">
+          {card ? "Swipe to browse" : "Swipe cards"} · {active + 1} /{" "}
+          {cards.length}
+        </div>
+        <button aria-label="Next card" onClick={() => step(1)}>
+          <ChevronRight size={20} />
+        </button>
+      </div>
+    );
+  }
+
   useLayoutEffect(() => {
     const motion = gsap.matchMedia();
     motion.add("(prefers-reduced-motion: no-preference)", () => {
@@ -486,7 +576,9 @@ function Deck({ name, cards }: { name: string; cards: Card[] }) {
   }, []);
   useEffect(() => {
     function sync() {
-      select(currentCard(cards));
+      const next = currentCard(cards);
+      if (next) setFront(cards.indexOf(next));
+      select(next);
       setPanel(null);
     }
     window.addEventListener("popstate", sync);
@@ -505,7 +597,16 @@ function Deck({ name, cards }: { name: string; cards: Card[] }) {
     setPanel(null);
   }
   return (
-    <main className="w-main">
+    <main
+      className="w-main w-deck"
+      onKeyDown={(e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey || panel) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          step(e.key === "ArrowRight" ? 1 : -1);
+        }
+      }}
+    >
       <div className="w-intro">
         <div className="w-kicker">
           <i /> {handle ? "@" + handle : name}
@@ -535,24 +636,28 @@ function Deck({ name, cards }: { name: string; cards: Card[] }) {
           </a>
         )}
       </div>
-      <div className="w-stack" ref={stack}>
-        {!cards.length && <p>No public cards yet.</p>}
-        {cards.map((c) => (
-          <button
-            key={c.id}
-            onPointerMove={(e) => tilt(e, 5)}
-            onPointerLeave={resetTilt}
-            onPointerCancel={resetTilt}
-            aria-label={"Open " + c.title}
-            onClick={() => {
-              if (online)
-                history.pushState({ walletEntry: true }, "", cardPath(c));
-              select(c);
-            }}
-          >
-            <Pass card={c} />
-          </button>
-        ))}
+      <div className="w-browser">
+        <div className="w-stack" ref={stack} {...stackSwipe}>
+          {!cards.length && <p>No public cards yet.</p>}
+          {ordered.map((c) => (
+            <button
+              key={c.id}
+              onPointerMove={(e) => tilt(e, 5)}
+              onPointerLeave={resetTilt}
+              onPointerCancel={resetTilt}
+              aria-label={"Open " + c.title}
+              onClick={() => {
+                if (online)
+                  history.pushState({ walletEntry: true }, "", cardPath(c));
+                setFront(cards.indexOf(c));
+                select(c);
+              }}
+            >
+              <Pass card={c} />
+            </button>
+          ))}
+        </div>
+        {pager()}
       </div>
       <dialog
         ref={dialog}
@@ -583,14 +688,39 @@ function Deck({ name, cards }: { name: string; cards: Card[] }) {
           ) : (
             card && (
               <>
-                <CardModel card={card} />
+                <div className="w-carousel" {...focusedSwipe}>
+                  <div className="w-track" ref={track}>
+                    {cards.length > 1 && (
+                      <button
+                        aria-label="Show previous card"
+                        className="w-peek w-before"
+                        onClick={() => step(-1)}
+                      >
+                        <Pass card={cards[neighbor(-1)]} />
+                      </button>
+                    )}
+                    <CardModel key={card.id} card={card} />
+                    {cards.length > 1 && (
+                      <button
+                        aria-label="Show next card"
+                        className="w-peek w-after"
+                        onClick={() => step(1)}
+                      >
+                        <Pass card={cards[neighbor(1)]} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {pager()}
                 <p>{card.text}</p>
                 {(card.id === "projects" || card.id === "github") &&
                   projects.map((p) => (
                     <a
                       className="w-project"
                       key={p.name}
-                      href={card.id === "github" ? p.source : (p.demo ?? p.source)}
+                      href={
+                        card.id === "github" ? p.source : (p.demo ?? p.source)
+                      }
                     >
                       {p.name} · {p.title}
                       <ArrowUpRight />
