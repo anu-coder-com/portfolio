@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "standalone": "vite build --mode standalone"
+    "standalone": "npm run typecheck && vite build --mode standalone",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/caveat": "^6.0.1",
@@ -14,9 +15,17 @@
     "@fontsource-variable/fraunces": "^6.0.2",
     "@fontsource/ibm-plex-mono": "^6.0.1",
     "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "vite": "^8.4.6"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
     "vite-plugin-singlefile": "^2.3.4"
   }
 }
